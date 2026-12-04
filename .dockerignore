@@ -1,10 +1,21 @@
 # Never bake local secrets or build artifacts into the image
 **/.env
+**/.env.*
 **/node_modules
 **/dist
 **/dev-dist
+**/coverage
 backend/src/generated
+
+# Not read by the build: tests, local data, tooling and docs
+backend/test
+data
+compose*.yml
+**/docker-compose*.yml
 .git
 .github
+.claude
+.idea
+.vscode
 docs
-*.md
+**/*.md
