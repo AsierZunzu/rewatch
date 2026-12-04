@@ -30,18 +30,18 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/*
 
 # node_modules, on the other hand, carry native code (argon2, the prisma schema
-# engine), so the runtime install happens on the target platform.
+# engine), so the runtime install happens on the target platform. Production
+# dependencies only: the prisma CLI, needed at startup for `migrate deploy`,
+# is a regular dependency for that reason.
 FROM base AS deps
 WORKDIR /app/backend
 COPY backend/package.json backend/package-lock.json ./
-RUN npm ci
+RUN npm ci --omit=dev
 
 FROM base
 WORKDIR /app/backend
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=3020 STATIC_DIR=/app/frontend/dist
 
-# Full install kept on purpose: the prisma CLI is needed at startup for
-# `migrate deploy`, and it lives in devDependencies.
 COPY --from=deps /app/backend/node_modules node_modules
 COPY --from=build /app/backend/dist dist
 COPY --from=build /app/backend/src/generated src/generated
