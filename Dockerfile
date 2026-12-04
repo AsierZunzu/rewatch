@@ -57,4 +57,4 @@ ENV CHECKPOINT_DISABLE=1
 USER node
 
 EXPOSE 3020
-CMD ["sh", "-c", "node_modules/.bin/prisma migrate deploy && node dist/server.js"]
+CMD ["sh", "-c", "node_modules/.bin/prisma migrate deploy && exec node dist/server.js"]
