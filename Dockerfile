@@ -1,10 +1,12 @@
 # Single-container image: API + built frontend served by the same process.
 
-# The build stage runs on the build machine's own platform, not the target's.
-# Its output (generated client, compiled JS, frontend bundle) is the same on
+# The build stages run on the build machine's own platform, not the target's.
+# Their output (generated client, compiled JS, frontend bundle) is the same on
 # every architecture, and under QEMU emulation Node 26 breaks `prisma generate`
 # ("Unable to parse JSON ... [Context: getDmmf]") on the arm64 image.
-FROM --platform=$BUILDPLATFORM node:26-bookworm-slim AS build
+# Backend and frontend build in separate stages, so a change to one never
+# re-runs the other's `npm ci` (and BuildKit builds the two in parallel).
+FROM --platform=$BUILDPLATFORM node:26-bookworm-slim AS backend-build
 WORKDIR /app
 # prisma.config.ts resolves DATABASE_URL even for `generate` — any value works at build time.
 ENV DATABASE_URL=postgresql://build:build@localhost:5432/build
@@ -14,6 +16,8 @@ RUN cd backend && npm ci
 COPY backend backend
 RUN cd backend && npx prisma generate && npm run build
 
+FROM --platform=$BUILDPLATFORM node:26-bookworm-slim AS frontend-build
+WORKDIR /app
 COPY frontend/package.json frontend/package-lock.json frontend/
 RUN cd frontend && npm ci
 COPY frontend frontend
@@ -43,11 +47,11 @@ WORKDIR /app/backend
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=3020 STATIC_DIR=/app/frontend/dist
 
 COPY --from=deps /app/backend/node_modules node_modules
-COPY --from=build /app/backend/dist dist
-COPY --from=build /app/backend/src/generated src/generated
+COPY --from=backend-build /app/backend/dist dist
+COPY --from=backend-build /app/backend/src/generated src/generated
 COPY backend/package.json backend/prisma.config.ts ./
 COPY backend/prisma prisma
-COPY --from=build /app/frontend/dist /app/frontend/dist
+COPY --from=frontend-build /app/frontend/dist /app/frontend/dist
 
 # Run unprivileged. Defaults to the image's `node` user (1000:1000); any other
 # UID/GID works too (`user:` in compose, `--user` on docker run) since nothing
