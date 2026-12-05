@@ -36,11 +36,13 @@ RUN apt-get update \
 # node_modules, on the other hand, carry native code (argon2, the prisma schema
 # engine), so the runtime install happens on the target platform. Production
 # dependencies only: the prisma CLI, needed at startup for `migrate deploy`,
-# is a regular dependency for that reason.
+# is a regular dependency for that reason. --omit=optional drops typescript
+# (~30 MB with its native binary): prisma and @prisma/client list it as an
+# optional peer, so --omit=dev alone keeps it.
 FROM base AS deps
 WORKDIR /app/backend
 COPY backend/package.json backend/package-lock.json ./
-RUN npm ci --omit=dev
+RUN npm ci --omit=dev --omit=optional
 
 FROM base
 WORKDIR /app/backend
