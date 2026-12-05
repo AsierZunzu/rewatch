@@ -48,7 +48,8 @@ export async function buildApp({ logger = true }: { logger?: boolean } = {}) {
     done()
   })
 
-  app.get('/api/health', async () => ({ status: 'ok' }))
+  // Silent: the image's HEALTHCHECK calls it every 30 s.
+  app.get('/api/health', { logLevel: 'silent' }, async () => ({ status: 'ok' }))
 
   await app.register(authRoutes)
   await app.register(oidcRoutes)
