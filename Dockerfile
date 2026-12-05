@@ -61,4 +61,10 @@ ENV CHECKPOINT_DISABLE=1
 USER node
 
 EXPOSE 3020
+
+# node is the only HTTP client in the slim image. The start period covers
+# `prisma migrate deploy`, which runs before the server listens.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
+  CMD ["node", "-e", "fetch('http://127.0.0.1:' + (process.env.PORT || 3020) + '/api/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+
 CMD ["sh", "-c", "node_modules/.bin/prisma migrate deploy && exec node dist/server.js"]
