@@ -6,7 +6,7 @@
 # ("Unable to parse JSON ... [Context: getDmmf]") on the arm64 image.
 # Backend and frontend build in separate stages, so a change to one never
 # re-runs the other's `npm ci` (and BuildKit builds the two in parallel).
-FROM --platform=$BUILDPLATFORM node:26-bookworm-slim AS backend-build
+FROM --platform=$BUILDPLATFORM node:26.14.0-bookworm-slim AS backend-build
 WORKDIR /app
 # prisma.config.ts resolves DATABASE_URL even for `generate` — any value works at build time.
 ENV DATABASE_URL=postgresql://build:build@localhost:5432/build
@@ -16,7 +16,7 @@ RUN cd backend && npm ci
 COPY backend backend
 RUN cd backend && npx prisma generate && npm run build
 
-FROM --platform=$BUILDPLATFORM node:26-bookworm-slim AS frontend-build
+FROM --platform=$BUILDPLATFORM node:26.14.0-bookworm-slim AS frontend-build
 WORKDIR /app
 COPY frontend/package.json frontend/package-lock.json frontend/
 RUN cd frontend && npm ci
@@ -28,7 +28,7 @@ RUN cd frontend && npm run build
 # The install below needs it too: Prisma picks the engine variant to download
 # from the openssl it finds, and a 1.1.x engine makes the runtime try to fetch
 # the 3.0.x one into a read-only node_modules.
-FROM node:26-bookworm-slim AS base
+FROM node:26.14.0-bookworm-slim AS base
 RUN apt-get update \
  && apt-get install -y --no-install-recommends openssl \
  && rm -rf /var/lib/apt/lists/*
