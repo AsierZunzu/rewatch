@@ -17,9 +17,9 @@
     "test:db": "docker compose -f docker-compose.test.yml up -d --wait"
   },
   "dependencies": {
-    "@fastify/cookie": "^11.1.5",
+    "@fastify/cookie": "^11.1.6",
     "@fastify/multipart": "^10.1.10",
-    "@fastify/rate-limit": "^11.3.0",
+    "@fastify/rate-limit": "^11.3.1",
     "@fastify/static": "^11.0.0",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
@@ -27,7 +27,7 @@
     "argon2": "^0.45.3",
     "csv-parse": "^7.0.3",
     "dotenv": "^18.0.10",
-    "fastify": "^5.12.9",
+    "fastify": "^5.12.10",
     "fastify-plugin": "^6.0.1",
     "nodemailer": "^10.6.10",
     "openid-client": "^6.9.1",
